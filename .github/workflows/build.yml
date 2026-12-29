@@ -1,0 +1,25 @@
+name: Compilar JDS KickBass
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            flags: -A x64
+          - os: macos-latest
+            name: macOS
+            flags: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.flags }}
+      - run: cmake --build build --config Release --parallel 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JDS-KickBass-${{ matrix.name }}
+          path: build/JDSKickBass_artefacts/Release/VST3/
